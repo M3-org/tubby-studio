@@ -1,0 +1,54 @@
+{
+  "name": "vrm-studio",
+  "version": "1.0.0",
+  "description": "A comprehensive web-based VRM model viewer and animation converter",
+  "main": "index.html",
+  "scripts": {
+    "start": "python -m http.server 8000",
+    "serve": "npx serve .",
+    "dev": "npx live-server .",
+    "build": "echo 'No build process needed - static site'",
+    "test": "echo 'No tests specified'"
+  },
+  "keywords": [
+    "vrm",
+    "vrma",
+    "animation",
+    "converter",
+    "three.js",
+    "webgl",
+    "3d",
+    "viewer",
+    "bvh",
+    "gltf",
+    "fbx",
+    "vmd"
+  ],
+  "author": "VRM Studio Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-username/vrm-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/vrm-studio/issues"
+  },
+  "homepage": "https://github.com/your-username/vrm-studio#readme",
+  "devDependencies": {
+    "live-server": "^1.2.2",
+    "serve": "^14.2.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "browserslist": [
+    "last 2 Chrome versions",
+    "last 2 Firefox versions",
+    "last 2 Safari versions",
+    "last 2 Edge versions"
+  ],
+  "dependencies": {
+    "@pixiv/three-vrm": "^3.4.0",
+    "three": "^0.176.0"
+  }
+}

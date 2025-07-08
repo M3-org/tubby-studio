@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VRM Studio - Model Viewer & Animation Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Import Map for Three.js modules -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./node_modules/three/build/three.module.js",
+            "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                                <div class="logo">                    <i class="fas fa-cube"></i>                    <span>VRM Studio</span>                </div>                <nav class="nav">                    <button class="nav-btn active" data-tab="viewer">                        <i class="fas fa-eye"></i>                        Model Viewer                    </button>                    <button class="nav-btn" data-tab="converter">                        <i class="fas fa-magic"></i>                        Animation Converter                    </button>                    <button class="nav-btn" data-tab="vrma-tools">                        <i class="fas fa-tools"></i>                        VRMA Tools                    </button>                    <button class="nav-btn" data-tab="animation-studio">                        <i class="fas fa-video"></i>                        Animation Studio                    </button>                    <button class="nav-btn" data-tab="info">                        <i class="fas fa-info-circle"></i>                        Model Info                    </button>                </nav>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Viewer Tab -->
+            <section class="tab-content active" id="viewer-tab">
+                <div class="viewer-container">
+                    <div class="canvas-container">
+                        <canvas id="vrm-canvas"></canvas>
+                        <div class="canvas-overlay">
+                            <div class="loading-indicator" id="loading">
+                                <div class="spinner"></div>
+                                <span>Loading VRM...</span>
+                            </div>
+                            <div class="upload-area" id="upload-area">
+                                <div class="upload-content">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <h3>Drop your VRM file here</h3>
+                                    <p>or click to browse</p>
+                                    <input type="file" id="vrm-file-input" accept=".vrm" hidden>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Controls Panel -->
+                    <div class="controls-panel">
+                        <div class="control-group">
+                            <h4><i class="fas fa-cog"></i> View Controls</h4>
+                            <div class="control-item">
+                                <label>Background</label>
+                                <select id="background-select">
+                                    <option value="gradient">Gradient</option>
+                                    <option value="studio">Studio</option>
+                                    <option value="transparent">Transparent</option>
+                                    <option value="color">Solid Color</option>
+                                </select>
+                            </div>
+                            <div class="control-item">
+                                <label>Lighting</label>
+                                <select id="lighting-select">
+                                    <option value="studio">Studio Lighting</option>
+                                    <option value="outdoor">Outdoor</option>
+                                    <option value="soft">Soft</option>
+                                    <option value="dramatic">Dramatic</option>
+                                </select>
+                            </div>
+                            <div class="control-item">
+                                <label>Animation</label>
+                                <select id="animation-select">
+                                    <option value="">None</option>
+                                </select>
+                            </div>
+                        </div>
+
+                                                <div class="control-group">                            <h4><i class="fas fa-palette"></i> Appearance</h4>                            <div class="control-item">                                <label>Auto Rotate</label>                                <input type="checkbox" id="auto-rotate" checked>                            </div>                            <div class="control-info">                                <small><strong>Controls:</strong> Left-click + drag to rotate • Right-click + drag to pan • Scroll to zoom • Arrow keys to navigate</small>                            </div>
+                            <div class="control-item">
+                                <label>Show Grid</label>
+                                <input type="checkbox" id="show-grid">
+                            </div>
+                            <div class="control-item">
+                                <label>Wireframe</label>
+                                <input type="checkbox" id="wireframe">
+                            </div>
+                        </div>
+
+                        <div class="control-group">
+                            <h4><i class="fas fa-download"></i> Export</h4>
+                            <button class="btn btn-primary" id="screenshot-btn">
+                                <i class="fas fa-camera"></i>
+                                Screenshot
+                            </button>
+                            <button class="btn btn-secondary" id="export-gltf-btn">
+                                <i class="fas fa-file-export"></i>
+                                Export glTF
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Converter Tab -->
+            <section class="tab-content" id="converter-tab">
+                <div class="converter-container">
+                    <div class="converter-header">
+                        <h2><i class="fas fa-magic"></i> Animation Converter</h2>
+                        <p>Convert various animation formats to VRMA and preview them on your VRM model</p>
+                    </div>
+
+                    <div class="converter-content">
+                        <!-- Upload Section -->
+                        <div class="upload-section">
+                            <!-- VRM Model Upload -->
+                            <div class="upload-box" id="converter-vrm-upload">
+                                <i class="fas fa-user"></i>
+                                <h3>Upload VRM Model</h3>
+                                <p>Upload a VRM model to test animations on</p>
+                                <input type="file" id="converter-vrm-input" accept=".vrm" style="display: none;">
+                            </div>
+                            
+                            <!-- Animation Upload -->
+                            <div class="upload-box" id="animation-upload-area">
+                                <i class="fas fa-running"></i>
+                                <h3>Upload Animation</h3>
+                                <p>BVH, FBX, GLB, or VMD files</p>
+                                <input type="file" id="animation-file-input" accept=".bvh,.fbx,.glb,.gltf,.vmd" style="display: none;">
+                            </div>
+                        </div>
+
+                        <!-- File Info Displays -->
+                        <div class="file-info-section">
+                            <div class="file-info" id="converter-vrm-info" style="display: none;">
+                                <div class="file-details">
+                                    <i class="fas fa-user"></i>
+                                    <div>
+                                        <div class="file-name"></div>
+                                        <div class="file-size"></div>
+                                    </div>
+                                    <button class="btn-remove" onclick="vrmStudio.clearConverterVRM()">×</button>
+                                </div>
+                            </div>
+
+                            <div class="file-info" id="animation-file-info" style="display: none;">
+                                <div class="file-details">
+                                    <i class="fas fa-running"></i>
+                                    <div>
+                                        <div class="file-name"></div>
+                                        <div class="file-size"></div>
+                                    </div>
+                                    <button class="btn-remove">×</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 3D Preview Section -->
+                        <div class="preview-section">
+                            <h4><i class="fas fa-eye"></i> Animation Preview</h4>
+                            <div class="preview-container">
+                                <div class="preview-canvas-container">
+                                    <canvas id="converter-canvas"></canvas>
+                                    <div class="preview-overlay">
+                                        <div class="preview-upload-prompt" id="preview-upload-prompt">
+                                            <i class="fas fa-cube"></i>
+                                            <p>Upload a VRM model to see animation preview</p>
+                                        </div>
+                                        <div class="preview-loading" id="preview-loading" style="display: none;">
+                                            <div class="spinner"></div>
+                                            <p>Loading preview...</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="preview-controls">
+                                    <h5><i class="fas fa-play-circle"></i> Animation Controls</h5>
+                                    <button id="preview-animation" class="btn" disabled>
+                                        <i class="fas fa-play"></i> Preview Animation
+                                    </button>
+                                    <button id="stop-preview" class="btn btn-secondary" disabled>
+                                        <i class="fas fa-stop"></i> Stop Preview
+                                    </button>
+                                    <div class="preview-status" id="preview-status">
+                                        <small>Upload both VRM model and animation file to preview</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="conversion-options">
+                            <h4>Conversion Options</h4>
+                            <div class="option-group">
+                                <label>
+                                    <input type="checkbox" id="optimize-keyframes" checked>
+                                    Optimize Keyframes
+                                </label>
+                                <label>
+                                    <input type="checkbox" id="compress-rotation" checked>
+                                    Compress Rotations
+                                </label>
+                                <label>
+                                    <input type="checkbox" id="remove-unused">
+                                    Remove Unused Bones
+                                </label>
+                            </div>
+                            <div class="slider-group">
+                                <label>Quality: <span id="quality-value">85</span>%</label>
+                                <input type="range" id="quality-slider" min="50" max="100" value="85">
+                            </div>
+                        </div>
+
+                        <div class="conversion-section">
+                            <h4>Convert to VRMA</h4>
+                            <div class="conversion-status" id="conversion-status">
+                                <p>Upload an animation file to begin conversion</p>
+                            </div>
+                            <div class="conversion-controls">
+                                <button class="btn btn-primary btn-large" id="convert-btn" disabled>
+                                    <i class="fas fa-cogs"></i>
+                                    Convert to VRMA
+                                </button>
+                                <button class="btn btn-success btn-large" id="download-vrma" disabled style="display: none;">
+                                    <i class="fas fa-download"></i>
+                                    Download VRMA
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VRMA Tools Tab -->
+            <section class="tab-content" id="vrma-tools-tab">
+                <div class="vrma-tools-container">
+                    <div class="vrma-tools-header">
+                        <h2><i class="fas fa-tools"></i> VRMA Tools Suite</h2>
+                        <p>Advanced analysis, optimization, and processing tools for VRMA animation files</p>
+                    </div>
+
+                    <!-- VRMA File Upload Area -->
+                    <div class="vrma-upload-section">
+                        <div class="upload-box vrma-upload" id="vrma-upload-area">
+                            <i class="fas fa-file-import"></i>
+                            <h3>Upload VRMA File</h3>
+                            <p>Upload a VRMA animation file for analysis and optimization</p>
+                            <input type="file" id="vrma-file-input" accept=".vrma,.glb,.gltf" style="display: none;">
+                        </div>
+                    </div>
+
+                    <!-- VRMA File Info Display -->
+                    <div class="vrma-file-info" id="vrma-file-info" style="display: none;">
+                        <div class="file-details">
+                            <i class="fas fa-file-alt"></i>
+                            <div>
+                                <div class="file-name"></div>
+                                <div class="file-size"></div>
+                            </div>
+                            <button class="btn-remove" onclick="vrmStudio.clearVRMAFile()">×</button>
+                        </div>
+                    </div>
+
+                    <!-- Tools Dashboard -->
+                    <div class="vrma-tools-dashboard" id="vrma-tools-dashboard" style="display: none;">
+                        
+                        <!-- VRMA Inspector Panel -->
+                        <div class="tool-panel">
+                            <div class="tool-header">
+                                <h3><i class="fas fa-search"></i> VRMA Inspector</h3>
+                                <button class="btn btn-sm btn-secondary" onclick="vrmStudio.exportVRMAReport()">
+                                    <i class="fas fa-download"></i> Export Report
+                                </button>
+                            </div>
+                            <div class="tool-content">
+                                <div class="inspector-tabs">
+                                    <button class="inspector-tab active" data-tab="overview">Overview</button>
+                                    <button class="inspector-tab" data-tab="animations">Animations</button>
+                                    <button class="inspector-tab" data-tab="bones">Bones</button>
+                                    <button class="inspector-tab" data-tab="performance">Performance</button>
+                                </div>
+                                
+                                <div class="inspector-content">
+                                    <!-- Overview Tab -->
+                                    <div class="inspector-panel active" id="overview-panel">
+                                        <div class="empty-state">
+                                            <i class="fas fa-file-upload"></i>
+                                            <p>Load a VRMA file to see detailed analysis</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Animations Tab -->
+                                    <div class="inspector-panel" id="animations-panel">
+                                        <div class="empty-state">
+                                            <i class="fas fa-film"></i>
+                                            <p>No animations to display</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Bones Tab -->
+                                    <div class="inspector-panel" id="bones-panel">
+                                        <div class="empty-state">
+                                            <i class="fas fa-bone"></i>
+                                            <p>No bone data available</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Performance Tab -->
+                                    <div class="inspector-panel" id="performance-panel">
+                                        <div class="empty-state">
+                                            <i class="fas fa-tachometer-alt"></i>
+                                            <p>No performance data to analyze</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VRMA Optimizer Panel -->
+                        <div class="tool-panel">
+                            <div class="tool-header">
+                                <h3><i class="fas fa-rocket"></i> VRMA Optimizer</h3>
+                                <button class="btn btn-sm btn-primary" onclick="vrmStudio.optimizeVRMA()" id="optimize-vrma-btn">
+                                    <i class="fas fa-magic"></i> Optimize
+                                </button>
+                            </div>
+                            <div class="tool-content">
+                                <div class="optimization-options">
+                                    <div class="option-group">
+                                        <h5>Compression Options</h5>
+                                        <label>
+                                            <input type="checkbox" id="opt-keyframe-reduction" checked>
+                                            Smart Keyframe Reduction
+                                            <span class="option-desc">Remove redundant keyframes without quality loss</span>
+                                        </label>
+                                        <label>
+                                            <input type="checkbox" id="opt-bone-pruning">
+                                            Bone Track Pruning
+                                            <span class="option-desc">Remove unused or static bone tracks</span>
+                                        </label>
+                                        <label>
+                                            <input type="checkbox" id="opt-precision-reduction">
+                                            Precision Optimization
+                                            <span class="option-desc">Reduce floating point precision where possible</span>
+                                        </label>
+                                    </div>
+
+                                    <div class="option-group">
+                                        <h5>Quality Settings</h5>
+                                        <div class="slider-group">
+                                            <label>Compression Level: <span id="compression-value">75</span>%</label>
+                                            <input type="range" id="compression-slider" min="0" max="100" value="75">
+                                        </div>
+                                        <div class="slider-group">
+                                            <label>Keyframe Tolerance: <span id="tolerance-value">0.001</span></label>
+                                            <input type="range" id="tolerance-slider" min="0.0001" max="0.01" step="0.0001" value="0.001">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="optimization-preview">
+                                    <h5>Optimization Preview</h5>
+                                    <div class="before-after-comparison" id="optimization-comparison">
+                                        <div class="comparison-item">
+                                            <span class="label">File Size:</span>
+                                            <span class="before" id="size-before">-</span>
+                                            <span class="arrow">→</span>
+                                            <span class="after" id="size-after">-</span>
+                                        </div>
+                                        <div class="comparison-item">
+                                            <span class="label">Keyframes:</span>
+                                            <span class="before" id="keyframes-before">-</span>
+                                            <span class="arrow">→</span>
+                                            <span class="after" id="keyframes-after">-</span>
+                                        </div>
+                                        <div class="comparison-item">
+                                            <span class="label">Quality Score:</span>
+                                            <span class="before" id="quality-before">-</span>
+                                            <span class="arrow">→</span>
+                                            <span class="after" id="quality-after">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="optimization-results" id="optimization-results" style="display: none;">
+                                    <h5>Optimization Complete</h5>
+                                    <button class="btn btn-success" onclick="vrmStudio.downloadOptimizedVRMA()">
+                                        <i class="fas fa-download"></i> Download Optimized VRMA
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VRMA Batch Processor Panel -->
+                        <div class="tool-panel">
+                            <div class="tool-header">
+                                <h3><i class="fas fa-layer-group"></i> Batch Processor</h3>
+                                <button class="btn btn-sm btn-secondary" onclick="vrmStudio.addToBatch()" id="add-to-batch-btn">
+                                    <i class="fas fa-plus"></i> Add to Batch
+                                </button>
+                            </div>
+                            <div class="tool-content">
+                                <div class="batch-queue" id="batch-queue">
+                                    <div class="empty-batch">
+                                        <i class="fas fa-inbox"></i>
+                                        <p>No files in batch queue</p>
+                                        <small>Add VRMA files to process multiple animations at once</small>
+                                    </div>
+                                </div>
+                                <div class="batch-controls" style="display: none;" id="batch-controls">
+                                    <button class="btn btn-primary" onclick="vrmStudio.processBatch()">
+                                        <i class="fas fa-play"></i> Process Batch
+                                    </button>
+                                    <button class="btn btn-secondary" onclick="vrmStudio.clearBatch()">
+                                        <i class="fas fa-trash"></i> Clear Batch
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+                        <!-- Animation Studio Tab -->            <section class="tab-content" id="animation-studio-tab">                <div class="animation-studio-container">                    <div class="animation-studio-header">                        <h2><i class="fas fa-video"></i> Animation Studio</h2>                        <p>Create keyframe animations directly in the 3D viewport</p>                    </div>                    <!-- Main Animation Studio Layout -->                    <div class="animation-studio-layout">                        <!-- Viewport Section -->                        <div class="animation-viewport-section">                            <div class="viewport-header">                                <h4><i class="fas fa-cube"></i> 3D Viewport</h4>                                <div class="viewport-tools">                                    <button class="tool-btn active" data-tool="select" title="Select Tool">                                        <i class="fas fa-mouse-pointer"></i>                                    </button>                                    <button class="tool-btn" data-tool="move" title="Move Tool">                                        <i class="fas fa-arrows-alt"></i>                                    </button>                                    <button class="tool-btn" data-tool="rotate" title="Rotate Tool">                                        <i class="fas fa-sync-alt"></i>                                    </button>                                    <button class="tool-btn" data-tool="scale" title="Scale Tool">                                        <i class="fas fa-expand-arrows-alt"></i>                                    </button>                                    <button class="tool-btn" data-tool="bone" title="Bone Tool">                                        <i class="fas fa-bone"></i>                                    </button>                                </div>                            </div>                            <div class="animation-viewport-container">                                <canvas id="animation-studio-canvas"></canvas>                                <div class="viewport-overlay">                                    <div class="animation-upload-prompt" id="animation-upload-prompt">                                        <i class="fas fa-cloud-upload-alt"></i>                                        <h3>Load VRM Model to Begin</h3>                                        <p>Upload a VRM model to start creating animations</p>                                        <input type="file" id="animation-studio-vrm-input" accept=".vrm" hidden>                                        <button class="btn btn-primary" onclick="document.getElementById('animation-studio-vrm-input').click()">                                            <i class="fas fa-upload"></i> Upload VRM                                        </button>                                    </div>                                    <div class="animation-loading" id="animation-loading" style="display: none;">                                        <div class="spinner"></div>                                        <span>Loading VRM...</span>                                    </div>                                </div>                            </div>                        </div>                        <!-- Timeline Section -->                        <div class="animation-timeline-section">                            <div class="timeline-header">                                <h4><i class="fas fa-clock"></i> Animation Timeline</h4>                                <div class="timeline-controls">                                    <button class="timeline-btn" id="play-pause-btn" title="Play/Pause">                                        <i class="fas fa-play"></i>                                    </button>                                    <button class="timeline-btn" id="stop-btn" title="Stop">                                        <i class="fas fa-stop"></i>                                    </button>                                    <button class="timeline-btn" id="record-btn" title="Record Keyframes">                                        <i class="fas fa-circle"></i>                                    </button>                                    <span class="timeline-time">0:00 / 5:00</span>                                </div>                            </div>                            <div class="timeline-container">                                <canvas id="timeline-canvas" width="800" height="200"></canvas>                                <div class="timeline-tracks" id="timeline-tracks">                                    <div class="empty-timeline">                                        <i class="fas fa-film"></i>                                        <p>No keyframes yet</p>                                        <small>Select bones and hit Record to create keyframes</small>                                    </div>                                </div>                            </div>                        </div>                        <!-- Properties Panel -->                        <div class="animation-properties-section">                            <div class="properties-header">                                <h4><i class="fas fa-sliders-h"></i> Properties</h4>                            </div>                            <div class="properties-content">                                <!-- Bone Selection Info -->                                <div class="property-group">                                    <h5>Selected Bone</h5>                                    <div class="selected-bone-info" id="selected-bone-info">                                        <p class="no-selection">No bone selected</p>                                    </div>                                </div>                                <!-- Transform Controls -->                                <div class="property-group" id="transform-controls" style="display: none;">                                    <h5>Transform</h5>                                    <div class="transform-inputs">                                        <div class="input-group">                                            <label>Position</label>                                            <div class="vector-input">                                                <input type="number" id="pos-x" placeholder="X" step="0.01">                                                <input type="number" id="pos-y" placeholder="Y" step="0.01">                                                <input type="number" id="pos-z" placeholder="Z" step="0.01">                                            </div>                                        </div>                                        <div class="input-group">                                            <label>Rotation</label>                                            <div class="vector-input">                                                <input type="number" id="rot-x" placeholder="X" step="0.1">                                                <input type="number" id="rot-y" placeholder="Y" step="0.1">                                                <input type="number" id="rot-z" placeholder="Z" step="0.1">                                            </div>                                        </div>                                        <div class="input-group">                                            <label>Scale</label>                                            <div class="vector-input">                                                <input type="number" id="scale-x" placeholder="X" step="0.01" value="1">                                                <input type="number" id="scale-y" placeholder="Y" step="0.01" value="1">                                                <input type="number" id="scale-z" placeholder="Z" step="0.01" value="1">                                            </div>                                        </div>                                    </div>                                    <div class="keyframe-controls">                                        <button class="btn btn-sm btn-primary" id="set-keyframe-btn">                                            <i class="fas fa-key"></i> Set Keyframe                                        </button>                                        <button class="btn btn-sm btn-secondary" id="delete-keyframe-btn">                                            <i class="fas fa-trash"></i> Delete                                        </button>                                    </div>                                </div>                                <!-- Animation Settings -->                                <div class="property-group">                                    <h5>Animation Settings</h5>                                    <div class="setting-item">                                        <label>Duration (seconds)</label>                                        <input type="number" id="animation-duration" value="5" min="1" max="60" step="0.1">                                    </div>                                    <div class="setting-item">                                        <label>FPS</label>                                        <select id="animation-fps">                                            <option value="24">24 FPS</option>                                            <option value="30" selected>30 FPS</option>                                            <option value="60">60 FPS</option>                                        </select>                                    </div>                                    <div class="setting-item">                                        <label>                                            <input type="checkbox" id="auto-keyframe" checked>                                            Auto Keyframe                                        </label>                                    </div>                                </div>                                <!-- Export Controls -->                                <div class="property-group">                                    <h5>Export Animation</h5>                                    <button class="btn btn-success btn-block" id="export-vrma-btn" disabled>                                        <i class="fas fa-download"></i> Export VRMA                                    </button>                                    <button class="btn btn-secondary btn-block" id="export-gltf-animation-btn" disabled>                                        <i class="fas fa-file-export"></i> Export glTF                                    </button>                                </div>                            </div>                        </div>                    </div>                </div>            </section>            <!-- Info Tab -->            <section class="tab-content" id="info-tab">
+                <div class="info-container">
+                    <div class="info-header">
+                        <h2><i class="fas fa-info-circle"></i> Model Information</h2>
+                        <p>Detailed information about your VRM model</p>
+                    </div>
+
+                    <div class="info-content" id="info-content">
+                        <div class="no-model-message">
+                            <i class="fas fa-cube"></i>
+                            <h3>No VRM Model Loaded</h3>
+                            <p>Load a VRM model in the viewer to see detailed information</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container" id="toast-container"></div>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dat-gui/0.7.9/dat.gui.min.js"></script>
+</body>
+</html> 

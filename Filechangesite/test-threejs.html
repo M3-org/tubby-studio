@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Three.js Loading</title>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "./node_modules/three/build/three.module.js",
+            "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+<body>
+    <h1>Three.js Test</h1>
+    <canvas id="test-canvas" width="400" height="300" style="border: 1px solid black;"></canvas>
+    
+    <script type="module">
+        // Test if Three.js loads correctly
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+        
+        console.log('THREE loaded:', typeof THREE);
+        console.log('OrbitControls loaded:', typeof OrbitControls);
+        
+        // Create a simple scene
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, 400/300, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ canvas: document.getElementById('test-canvas') });
+        
+        // Add a cube
+        const geometry = new THREE.BoxGeometry(1, 1, 1);
+        const material = new THREE.MeshBasicMaterial({ color: 0x00ff00 });
+        const cube = new THREE.Mesh(geometry, material);
+        scene.add(cube);
+        
+        camera.position.z = 5;
+        
+        // Animate
+        function animate() {
+            requestAnimationFrame(animate);
+            cube.rotation.x += 0.01;
+            cube.rotation.y += 0.01;
+            renderer.render(scene, camera);
+        }
+        animate();
+        
+        console.log('Test scene created successfully!');
+    </script>
+</body>
+</html> 
