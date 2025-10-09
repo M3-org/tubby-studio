@@ -167,9 +167,9 @@ function Appearance() {
     })
     // set selected trait
   }
-  const handleJsonDrop = (files: FileList) => {
+  const handleJsonDrop = (files: File[]) => {
     setIsPickingColor(false);
-    const filesArray = Array.from(files);
+    const filesArray = files;
     const jsonDataArray:{
       name?:string,
       manifestName:string,
@@ -221,7 +221,7 @@ function Appearance() {
     });
   }
 
-  const handleFilesDrop = async(files: FileList) => {
+  const handleFilesDrop = async(files: File[]) => {
     const file = files[0];
     // Check if the file has the .fbx extension
     if (file && file.name.toLowerCase().endsWith('.fbx')) {

@@ -55,26 +55,37 @@ function Create() {
     setIsLoading(true)
     const selectedClass = classes[index];
 
-    await characterManager.loadManifest(selectedClass.manifest,selectedClass.name);
+    try {
+      await characterManager.loadManifest(selectedClass.manifest,selectedClass.name);
 
-    setViewMode(ViewMode.APPEARANCE)
-    const promises = selectedClass.manifestAppend?.map(manifestAppend => {
-      return new Promise((resolve)=>{
-        
-        characterManager.loadManifest(manifestAppend.manifest, manifestAppend.name).then(()=>{
-          resolve(true);
+      setViewMode(ViewMode.APPEARANCE)
+      const promises = selectedClass.manifestAppend?.map(manifestAppend => {
+        return new Promise((resolve)=>{
+          
+          characterManager.loadManifest(manifestAppend.manifest, manifestAppend.name).then(()=>{
+            resolve(true);
+          }).catch((error) => {
+            console.warn(`Failed to load append manifest ${manifestAppend.name}:`, error);
+            resolve(false); // Don't fail the whole process for append manifests
+          })
         })
+      }) || [];
+
+      await Promise.all(promises);
+      // When Manifest is Loaded, load initial traits from given manifest
+
+      characterManager.loadInitialTraits().then(()=>{
+        setIsLoading(false)
+      }).catch((error) => {
+        console.error("Failed to load initial traits:", error);
+        setIsLoading(false)
       })
-    }) || [];
-
-    await Promise.all(promises);
-    // When Manifest is Loaded, load initial traits from given manifest
-
-    characterManager.loadInitialTraits().then(()=>{
+      !isMute && playSound('classSelect');
+    } catch (error) {
+      console.error("Failed to load character manifest:", error);
       setIsLoading(false)
-    })
-    !isMute && playSound('classSelect');
-
+      // You could add a user notification here if needed
+    }
   }
 
   const hoverSound = () => {

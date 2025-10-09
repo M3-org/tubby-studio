@@ -170,7 +170,7 @@ export class CharacterManager {
       }
     }
     unlockManifestByIndex(index:number, testWallet?:string|null){
-      return this.manifestDataManager.unlockManifestByIndex(index, testWallet);
+      return this.manifestDataManager.unlockManifestByIndex(index, testWallet || undefined);
     }
     unlockManifestByIdentifier(identifier:string, testWallet?:string){
       return this.manifestDataManager.unlockManifestByIdentifier(identifier, testWallet);
@@ -593,7 +593,7 @@ export class CharacterManager {
             const traits = await this.manifestDataManager.getNFTraitOptionsFromURL(url, ignoreGroupTraits, collectionIdentifier);
 
             // Load traits using the _loadTraits method
-            await this._loadTraits(traits || [], fullAvatarReplace);
+            await this._loadTraits(Array.isArray(traits) ? traits : [], fullAvatarReplace);
 
             // Resolve the Promise (without a value, as you mentioned it's not needed)
             resolve(true);
@@ -628,7 +628,7 @@ export class CharacterManager {
             const traits = this.manifestDataManager.getNFTraitOptionsFromObject(NFTObject, ignoreGroupTraits, collectionIdentifier);
 
             // Load traits into the avatar using the _loadTraits method
-            await this._loadTraits(traits || [], fullAvatarReplace);
+            await this._loadTraits(Array.isArray(traits) ? traits : [], fullAvatarReplace);
 
             resolve(true);
           } catch (error:any) {

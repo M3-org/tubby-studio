@@ -142,7 +142,7 @@ export class ManifestDataManager{
           
         } catch (error: any) {
           // Handle any errors that occurred during the asynchronous operations
-          console.error("Error loading manifest:", error.message);
+          console.error("Error loading manifest:", error?.message || error || "Unknown error");
           reject(new Error("Failed to load the manifest."));
         }
       });
@@ -337,7 +337,7 @@ export class ManifestDataManager{
       else{
         return new Promise(async (resolve) => {
           try{
-            const traits = await manifestData(url, ignoreGroupTraits);
+            const traits = await manifestData.getNFTraitOptionsFromURL(url, ignoreGroupTraits);
             resolve(traits);
           }
           catch{
@@ -587,17 +587,27 @@ export class ManifestDataManager{
       return new Promise<manifestJson>((resolve,reject)=>{
         fetch(location)
           .then(response=>{
+            // Check if the response is ok and content type is JSON
+            if (!response.ok) {
+              throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            const contentType = response.headers.get('content-type');
+            if (!contentType || !contentType.includes('application/json')) {
+              throw new Error(`Expected JSON but got ${contentType || 'unknown content type'}`);
+            }
+            
             response.json().then((data)=>{
               resolve(data);
             })
             .catch(err=>{
               console.error("Unable to convert manifest to json data: " + err);
-              reject();
+              reject(err);
             })
           })
           .catch(err=>{
-            console.error("Unable to fetch manifesta: " + err);
-            reject()
+            console.error("Unable to fetch manifest: " + err);
+            reject(err);
           })
       })
     }

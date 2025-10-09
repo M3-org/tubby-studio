@@ -49,7 +49,7 @@ function Save() {
     console.log("click purch")
     setPurchaseTraits(characterManager.getPurchaseTraitsArray())
   }
-  const handleFilesDrop = async(files:FileList) => {
+  const handleFilesDrop = async(files:File[]) => {
     const file = files[0];
     if (file && file.name.toLowerCase().endsWith('.json')) {
     } 

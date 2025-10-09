@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import styles from './FileDropComponent.module.css';
 
 export default function FileDropComponent ({onFilesDrop}:{
-  onFilesDrop:(files:FileList)=>void
+  onFilesDrop:(files:File[])=>void
 }){
   const [isDragging, setIsDragging] = useState(false);
   const [files, setFiles] = React.useState<FileList|null>(null);
@@ -36,7 +36,7 @@ export default function FileDropComponent ({onFilesDrop}:{
 
   useEffect(()=>{
     if (files){
-      onFilesDrop(files);
+      onFilesDrop(Array.from(files));
     }
   },[files])
 

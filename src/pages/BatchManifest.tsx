@@ -166,8 +166,8 @@ function BatchManifest() {
     setModel(characterManager.getCurrentCharacterModel());
   }
 
-  const handleJsonDrop = (files:FileList) => {
-    const filesArray = Array.from(files);
+  const handleJsonDrop = (files:File[]) => {
+    const filesArray = files;
     const manifestDataArray:manifestJson[] = [];
     const processFile = (file:File) => {
       return new Promise((resolve, reject) => {
@@ -222,7 +222,7 @@ function BatchManifest() {
   }
 
 
-  const handleFilesDrop = async(files:FileList) => {
+  const handleFilesDrop = async(files:File[]) => {
     const file = files[0];
     // Check if the file has the .fbx extension
     if (file && file.name.toLowerCase().endsWith('.fbx')) {

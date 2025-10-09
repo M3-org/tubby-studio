@@ -720,6 +720,16 @@ export class CharacterManifestData{
      */
     async _fetchJson(location:string){
       const response = await fetch(location)
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const contentType = response.headers.get('content-type');
+      if (!contentType || !contentType.includes('application/json')) {
+        throw new Error(`Expected JSON but got ${contentType || 'unknown content type'}`);
+      }
+      
       const data = await response.json()
       return data
     }

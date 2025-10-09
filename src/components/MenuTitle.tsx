@@ -7,10 +7,10 @@ export default function MenuTitle({title, width, left, right}:{
     left?: number,
     right?: number
 }) {
-    const titleStyle = {
-        width: width ? `${width}px` : null, // Use the provided width if available
-        left:  left ?  `${left}px` : null,
-        right: right ? `${right}px` : null
+    const titleStyle: React.CSSProperties = {
+        width: width ? `${width}px` : undefined,
+        left:  left ?  `${left}px` : undefined,
+        right: right ? `${right}px` : undefined
     };
     return (
       title && (
